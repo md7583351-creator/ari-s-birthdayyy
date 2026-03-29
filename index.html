@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aria's Secret Diary 🎂</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Indie+Flower&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --aria-pink: #ff85a2;
+            --book-blue: #0047AB; 
+            --paper: #ffffff;
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            width: 100%; height: 100%;
+            background: #eef2ff;
+            font-family: 'Indie Flower', cursive;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #bg-canvas {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 0;
+            opacity: 0.4;
+        }
+
+        /* DIARY CONTAINER - COVER AND PAGES ARE THE SAME SIZE (320x450) */
+        .diary-wrapper {
+            position: relative;
+            z-index: 100;
+            width: 320px;
+            height: 450px;
+            perspective: 1500px;
+        }
+
+        .book {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+        }
+
+        .page {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0; left: 0;
+            transform-origin: left;
+            transform-style: preserve-3d;
+            transition: transform 1.2s cubic-bezier(0.645, 0.045, 0.355, 1);
+            cursor: pointer;
+            user-select: none;
+            border-radius: 5px 15px 15px 5px;
+        }
+
+        /* BLUE COVER STYLING */
+        .cover-style {
+            background: var(--book-blue);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 10px 10px 30px rgba(0,0,0,0.3);
+            height: 100%;
+            border: 1px solid rgba(255,255,255,0.2);
+            box-sizing: border-box;
+        }
+
+        .cover-style h1 { font-family: 'Dancing Script'; font-size: 2.5rem; margin: 10px 0; }
+        
+        /* 1. FLORAL DECOR (Added Blue Heart 💙) */
+        .floral { font-size: 2.2rem; margin: 5px 0; filter: drop-shadow(0 0 5px rgba(255,255,255,0.3)); }
+
+        /* WHITE PAGE STYLING */
+        .page-style {
+            background: var(--paper);
+            padding: 35px;
+            box-sizing: border-box;
+            height: 100%;
+            box-shadow: inset 3px 0 10px rgba(0,0,0,0.1);
+            border: 1px solid #ddd;
+            border-left: 4px solid #eee;
+        }
+
+        .page-style h2 { font-family: 'Dancing Script'; color: var(--book-blue); border-bottom: 2px dashed #add8e6; margin-top: 0; }
+        .page-style p { font-size: 1.3rem; line-height: 1.6; color: #333; }
+
+        /* Flipping logic */
+        .page.flipped { transform: rotateY(-180deg); z-index: 1; }
+
+        /* OVERLAYS */
+        #start-overlay, #wish-sequence {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: white; z-index: 2000;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+        }
+        #wish-sequence { z-index: 1900; display: none; }
+        .wish-text { font-family: 'Dancing Script', cursive; font-size: 2.2rem; color: var(--book-blue); opacity: 0; transition: 0.8s; position: absolute; text-align: center; width: 85%; }
+        
+        .btn-main { 
+            background: var(--book-blue); color: white; border: none; 
+            padding: 15px 50px; border-radius: 50px; font-size: 1.4rem; 
+            cursor: pointer; transition: 0.3s; box-shadow: 0 5px 15px rgba(0,71,171,0.3);
+        }
+        .btn-main:hover { transform: scale(1.1); background: #003580; }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="bg-canvas"></canvas>
+
+    <div id="start-overlay">
+        <div style="font-size: 4rem; margin-bottom: 20px; animation: bounce 2s infinite;">🎁</div>
+        <button class="btn-main" onclick="initExperience()">Open for Aria</button>
+    </div>
+
+    <div id="wish-sequence">
+        <div class="wish-text" id="w1">Finally, it's time...</div>
+        <div class="wish-text" id="w2">It's Aria's Birthday! 🎂</div>
+        <div class="wish-text" id="w3">I have a little secret for you...</div>
+        <div class="wish-text" id="w4">Open the diary to see! 🐼</div>
+    </div>
+
+    <div class="diary-wrapper" id="diary-ui" style="display: none;">
+        <div class="book">
+            
+            <div class="page" id="p4">
+                <div class="page-style">
+                    <h2>My wishes🎀</h2>
+                    <p>For vour birthdav, I wish vou a vear of zero stress and 100% happiness. I hope you reach every goal you've set, because I know how hard you work for vour dreams. You deserve the best. Aria. I can't wait to see what this next vear brings for you. I know you 're going to achieve big things. I'1l be right here cheering vou on!</p>
+                    <button onclick="celebrate()" style="background:var(--book-blue); color:white; border:none; padding:12px; border-radius:20px; cursor:pointer; width:100%; margin-top:20px; font-family:'Indie Flower'; font-size: 1.2rem;">Final Surprise! 🎉</button>
+                </div>
+            </div>
+
+            <div class="page" id="p3" onclick="this.classList.add('flipped')">
+                <div class="page-style">
+                    <h2>Our memories🧸</h2>
+                    <p>Remember when we first met, how dramatic it was right? every single day we were together honestly, I can’t forget those memories.. they just stick with me. The laughs, the conversations, the little moments that didn’t seem big at the time but mean a lot now. I treasure every memory we share</p>
+                </div>
+            </div>
+
+            <div class="page" id="p2" onclick="this.classList.add('flipped')">
+                <div class="page-style">
+                    <h2>Arii'special day🐼</h2>
+                    <p>Today is all about Ariii. I hope you get to spend it doing exactly what makes you happy. Whether it's relaxing or celebrating with friends, I hope it's perfect. I wish i can meet with you in this special day😔 but insha Allah i'll come to you soon</p>
+                </div>
+            </div>
+
+            <div class="page" id="p1" onclick="this.classList.add('flipped')">
+                <div class="page-style">
+                    <h2>little Surprise for m'a special one🥳</h2>
+                    <p>Happy Birthday, Ariii! let me show you something special today. I wanted to create something that shows how special ur to me. As u scrool through these pages, know that every word was written with u in my mind and a little piece of my gratitude for having you in my life.</p>
+                </div>
+            </div>
+
+            <div class="page" id="cover" onclick="this.classList.add('flipped')">
+                <div class="cover-style">
+                    <div class="floral">🌷 💙 🌹</div>
+                    <h1 style="font-family:'Dancing Script'">Aria's Diary</h1>
+                    <div class="floral">🌹 💙 🌷</div>
+                    <p style="margin-top: 40px; font-size: 1rem; opacity: 0.9; letter-spacing: 1px;">Click to Open 📖</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <audio id="bdayMusic" loop preload="auto">
+        <source src="https://assets.mixkit.co/music/preview/mixkit-happy-birthday-instrumental-157.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        function initExperience() {
+            // FORCE PLAY MUSIC ON CLICK
+            const song = document.getElementById('bdayMusic');
+            song.volume = 0.7;
+            song.play();
+
+            document.getElementById('start-overlay').style.display = 'none';
+            const seq = document.getElementById('wish-sequence');
+            seq.style.display = 'flex';
+            
+            const wishes = ["w1", "w2", "w3", "w4"];
+            let i = 0;
+            const timer = setInterval(() => {
+                if (i > 0) document.getElementById(wishes[i-1]).style.opacity = 0;
+                if (i < wishes.length) {
+                    document.getElementById(wishes[i]).style.opacity = 1;
+                    i++;
+                } else {
+                    clearInterval(timer);
+                    setTimeout(() => {
+                        seq.style.display = 'none';
+                        document.getElementById('diary-ui').style.display = 'block';
+                        setInterval(drawRain, 50);
+                    }, 1000);
+                }
+            }, 2000);
+        }
+
+        const rainText = "HAPPY BIRTHDAY ARIA ";
+        const drops = Array(Math.floor(canvas.width/20)).fill(1);
+        function drawRain() {
+            ctx.fillStyle = "rgba(238, 242, 255, 0.2)";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "#ff85a2";
+            ctx.font = "bold 18px Arial";
+            drops.forEach((y, i) => {
+                const char = rainText[Math.floor(Math.random()*rainText.length)];
+                ctx.fillText(char, i*20, y*20);
+                if (y*20 > canvas.height && Math.random() > 0.975) drops[i] = 0;
+                drops[i]++;
+            });
+        }
+
+        function celebrate() {
+            confetti({ 
+                particleCount: 150, 
+                spread: 70, 
+                origin: { y: 0.6 }, 
+                colors: ['#ff85a2', '#ffffff', '#0047AB'] 
+            });
+        }
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
